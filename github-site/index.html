@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#111817">
+  <meta name="description" content="Fichas de criaturas de ARK con estadísticas y colores de binoculares Tek.">
+  <title>Valkysaurios</title>
+  <link rel="stylesheet" href="./app.css?v=19">
+  <script src="./app.js?v=24" type="module"></script>
+</head>
+<body>
+  <header class="top"><div class="wrap top-inner">
+    <a class="brand" href="/" aria-label="Valkysaurios, inicio"><span aria-hidden="true" class="brand-icon">◇</span> Valkysaurios</a>
+    <div class="top-actions">
+      <span class="game">ARK: Survival Ascended</span>
+      <span hidden><button id="create-account" type="button"></button><button id="login-link" type="button"></button><span id="account-name"></span><button id="logout-link" type="button"></button><a id="legacy-logout"></a></span>
+    </div>
+  </div></header>
+
+  <main class="wrap">
+    <header class="hero">
+      <div><h1>Valkysaurios</h1><p>Capturas Tek, estadísticas y colores de tu colección.</p></div>
+      <button class="button primary" id="add" type="button" hidden><span aria-hidden="true">＋</span> Agregar dino</button>
+    </header>
+
+    <section id="editor" class="editor" hidden aria-labelledby="editor-title">
+      <div class="editor-head"><h2 id="editor-title">Agregar dino</h2><button type="button" class="button subtle" id="close-editor">Cerrar</button></div>
+      <div class="editor-grid">
+        <form id="dino-form">
+          <fieldset>
+            <legend>Imagen de lista de estadisticas de binoculares tek</legend>
+            <label class="upload" for="capture"><strong>Adjuntar captura de binoculares Tek</strong><span id="capture-name">PNG, JPG o WebP</span></label>
+            <input class="file-input" type="file" id="capture" accept="image/png,image/jpeg,image/webp">
+            <button class="button subtle paste-button" type="button" id="paste-capture" aria-describedby="paste-hint">Pegar imagen</button>
+            <span id="paste-hint" class="hint">También puedes usar Ctrl+V o ⌘+V.</span>
+            <div class="scan-actions">
+              <button class="button subtle" type="button" id="crop-capture" hidden>Recortar zona Tek</button>
+              <span id="scan-status" role="status"></span>
+            </div>
+            <label class="portrait-upload" for="portrait">Elegir retrato <span>(opcional)</span></label>
+            <input type="file" id="portrait" accept="image/png,image/jpeg,image/webp" aria-label="Elegir retrato separado">
+          </fieldset>
+          <fieldset>
+            <legend>Información de la criatura</legend>
+            <div class="details-fields">
+              <label>Nombre <input name="name" maxlength="70" required></label>
+              <label>Especie <select id="dino-species" name="species" aria-describedby="species-status"><option value="">Sin identificar</option></select></label>
+              <label>Nivel <input name="level" type="number" min="1" max="99999"></label>
+              <label>Sexo <select name="sex"><option value="">Sin indicar</option><option value="F">Hembra</option><option value="M">Macho</option></select></label>
+            </div>
+            <p class="hint" id="species-status" role="status"></p>
+            <p class="hint"><a href="https://ark.wiki.gg/wiki/Creatures" target="_blank" rel="noopener noreferrer">Especies base domesticables · Wiki de ARK</a></p>
+          </fieldset>
+          <fieldset>
+            <legend>Estadísticas</legend>
+            <p class="hint">Ingresa solo la cantidad máxima (el número a la derecha de “/”). PB, PM y PS corresponden al primer, segundo y tercer número entre paréntesis.</p>
+            <div class="table-scroll" id="stat-fields"></div>
+          </fieldset>
+          <fieldset>
+            <legend>Regiones de color</legend>
+            <p class="hint">Elige un color de ASA por ID. Si tu captura tiene un ID, se selecciona su color automáticamente.</p>
+            <div id="color-fields" class="color-fields"></div>
+            <p class="hint"><a href="https://ark.wiki.gg/wiki/Color_IDs" target="_blank" rel="noopener noreferrer">Paleta de ASA en la wiki de ARK</a></p>
+          </fieldset>
+          <fieldset>
+            <legend>Mutaciones</legend>
+            <div class="details-fields">
+              <label>Paternas <input name="father" type="number" min="0" max="9999999"></label>
+              <label>Maternas <input name="mother" type="number" min="0" max="9999999"></label>
+            </div>
+          </fieldset>
+          <p id="editor-message" class="form-message" role="status"></p>
+          <div class="form-actions">
+            <button class="button primary" id="save" type="submit">Guardar dino</button>
+            <button class="button primary" id="sign-in" type="button" hidden>Iniciar sesión para guardar</button>
+            <button class="button subtle" id="cancel" type="button">Cancelar</button>
+          </div>
+          <p class="hint" id="save-note"></p>
+        </form>
+        <aside class="preview">
+          <h2>Vista previa</h2>
+          <div id="preview-card"></div>
+          <section id="color-render" class="dino-render" aria-label="Render por colores">
+            <label>Especie del dino
+              <select id="render-species"><option value="">Selecciona una especie</option></select>
+            </label>
+            <label id="render-type-label" hidden>Variante del render
+              <select id="render-type"></select>
+            </label>
+            <p id="render-status" class="hint" role="status"></p>
+            <div class="render-art">
+              <img id="render-image" width="600" height="600" alt="" referrerpolicy="no-referrer" hidden>
+            </div>
+            <a id="render-link" href="https://arkbuddy.app/tools/dino-preview" target="_blank" rel="noopener noreferrer" hidden>Abrir visor en Arkbuddy</a>
+          </section>
+        </aside>
+      </div>
+    </section>
+
+    <div id="browse-view">
+    <div class="collection-search" id="collection-search">
+      <label>Buscar por nombre
+        <input id="dino-search" type="search" placeholder="Nombre del dino" autocomplete="off" spellcheck="false">
+      </label>
+      <label>Filtrar por especie
+        <select id="species-filter"><option value="">Todas las especies</option><option value="unidentified">Sin identificar</option></select>
+      </label>
+    </div>
+    <p id="load-message" class="form-message" role="status" hidden></p>
+    <section id="mine-signin" class="mine-message" hidden>
+      <h2>Inicia sesión para ver tus dinos</h2>
+      <p>Tus fichas privadas solo aparecen en tu cuenta.</p>
+      <button class="button primary" id="mine-signin-link" type="button">Iniciar sesión</button>
+    </section>
+    <section id="mine-loading" class="mine-message" role="status" hidden>Revisando tu cuenta…</section>
+    <section id="transfer-tools" class="transfer-tools" aria-label="Exportar o importar fichas" hidden>
+      <div class="transfer-actions">
+        <button class="button subtle" id="open-export" type="button">Exportar mis dinos</button>
+        <button class="button subtle" id="open-import" type="button">Importar archivo ZIP</button>
+        <input id="import-zip" type="file" accept=".zip,application/zip" hidden>
+      </div>
+      <p class="hint" id="transfer-status" role="status" aria-live="polite"></p>
+    </section>
+    <p class="hint local-storage-note" id="storage-note">Tus fichas privadas se guardan en tu cuenta. Puedes exportarlas para llevarlas a otro dispositivo.</p>
+    <section id="private-section" aria-labelledby="private-heading" hidden>
+      <div class="section-head"><h2 id="private-heading">Mis dinos privados</h2><span id="private-count" role="status"></span></div>
+      <p class="hint" id="private-empty" hidden></p>
+      <div id="private-collection" class="collection"></div>
+    </section>
+    </div>
+  </main>
+  <dialog id="image-dialog" aria-labelledby="image-title">
+    <div class="dialog-head"><h2 id="image-title">Imagen de lista de estadisticas de binoculares tek</h2><form method="dialog"><button class="button subtle" aria-label="Cerrar captura" value="close">Cerrar</button></form></div>
+    <img id="dialog-image" alt="Captura completa de los binoculares Tek">
+  </dialog>
+  <dialog id="export-dialog" class="export-dialog" aria-labelledby="export-title">
+    <div class="dialog-head"><h2 id="export-title">Exportar mis dinos</h2><button class="button subtle" id="close-export" type="button">Cerrar</button></div>
+    <p class="hint">Elige las fichas que quieres incluir. El ZIP incluye sus capturas y retratos; el render se genera de nuevo al importarlas.</p>
+    <label class="select-all-row"><input id="export-select-all" type="checkbox"> <span>Seleccionar todo</span></label>
+    <p id="export-count" class="hint export-count" role="status" aria-live="polite">0 seleccionadas</p>
+    <div id="export-list" class="export-list"></div>
+    <p id="export-status" class="form-message" role="status" aria-live="polite"></p>
+    <div class="export-footer"><button class="button subtle" id="cancel-export" type="button">Cancelar</button><button class="button primary" id="download-export" type="button" disabled>Exportar ZIP</button></div>
+  </dialog>
+  <dialog id="auth-dialog" aria-labelledby="auth-title">
+    <div class="dialog-head"><h2 id="auth-title">Iniciar sesión</h2><button class="button subtle" id="auth-close" type="button">Cerrar</button></div>
+    <p id="auth-help" class="hint">Usa tu nickname de Discord para que otras personas puedan reconocerte.</p>
+    <form id="auth-form">
+      <label class="auth-field">User
+        <input id="auth-username" name="username" type="text" minlength="3" maxlength="32" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+      </label>
+      <label class="auth-field">Contraseña
+        <input id="auth-password" name="password" type="password" minlength="10" maxlength="128" autocomplete="current-password" required>
+      </label>
+      <p class="hint auth-privacy">No compartas esta información con nadie.</p>
+      <p id="auth-message" class="form-message" role="status"></p>
+      <button id="auth-submit" class="button primary" type="submit">Iniciar sesión</button>
+    </form>
+    <button id="auth-switch" class="auth-switch" type="button">¿No tienes cuenta? Crear cuenta</button>
+    <a class="legacy-login" href="/signin-with-chatgpt?return_to=%2F" target="_top">¿Usabas la colección anterior? Continuar con ChatGPT</a>
+  </dialog>
+  <dialog id="crop-dialog" aria-labelledby="crop-title">
+    <div class="dialog-head"><h2 id="crop-title">Recortar zona Tek</h2><form method="dialog"><button class="button subtle" value="cancel">Cerrar</button></form></div>
+    <p class="hint">Arrastra desde la esquina superior izquierda hasta la inferior derecha del panel.</p>
+    <div id="crop-area"><img id="crop-image" alt="Captura para seleccionar la zona de los binoculares Tek" draggable="false"><div id="crop-selection" hidden></div></div>
+    <div class="form-actions"><button class="button primary" type="button" id="apply-crop" disabled>Leer esta zona</button></div>
+  </dialog>
+</body>
+</html>
